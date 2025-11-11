@@ -1,4 +1,12 @@
 
+function arraysEqual(a, b) {
+    for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) return false;
+    }
+    return true;
+}
+
+
 class Game2048 {
     constructor() {
         this.TILE_VALUES = {
@@ -13,6 +21,7 @@ class Game2048 {
         };
 
         this.boardSize = 4;
+        this.undoCounts = 10;
         this.resetGame();
         this.bindEvents();
     }
@@ -31,6 +40,8 @@ class Game2048 {
         this.addRandomTile();
         this.updateView();
     }
+
+    // ------------------------------ BOARD ---------------------------------
 
     createBoard() {
         const gameBoard = document.getElementById('game-board');
@@ -53,9 +64,9 @@ class Game2048 {
         }
     }
 
-    addRandomTile() {
+    getEmptyCells() { 
         const emptyCells = [];
-        
+
         for (let row = 0; row < this.boardSize; row++) {
             for (let col = 0; col < this.boardSize; col++) {
                 if (this.board[row][col] === this.TILE_VALUES.EMPTY) {
@@ -63,6 +74,12 @@ class Game2048 {
                 }
             }
         }
+
+        return emptyCells;
+    }
+
+    addRandomTile() {
+        const emptyCells = this.getEmptyCells();
         
         if (emptyCells.length > 0) {
             const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
@@ -101,6 +118,8 @@ class Game2048 {
         }
     }
 
+    // ---------------------------------------------------------------
+
     bindEvents() {
         document.addEventListener('keydown', (e) => {
             if (this.gameOver) return;
@@ -113,41 +132,147 @@ class Game2048 {
             }
         });
 
+        document.querySelectorAll('[data-direction]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (this.gameOver) return;
+                this.move(button.dataset.direction);
+            });
+        });
+
         document.getElementById('new-game-btn').addEventListener('click', () => {
             this.resetGame();
         });
 
         document.getElementById('undo-btn').addEventListener('click', () => {
-            console.log('Отмена хода');
-        });
-
-        document.getElementById('leaderboard-btn').addEventListener('click', () => {
-            console.log('Таблица лидеров');
+            this.undo();
         });
     }
+
+    // ------------------------------ CONTROLS ---------------------------------
 
     move(direction) {
-        console.log(direction);
-
         this.saveState();
-        this.addRandomTile();
-        this.updateView();
-
+        
+        const moved = this.processMove(direction);
+        
+        if (moved) {
+            this.addRandomTile();
+            this.updateView();
+            
+            if (this.checkGameOver()) {
+                this.gameOver = true;
+            }
+        }
     }
 
-    checkGameOver() {
+    processMove(direction) {
+        let moved = false;
         
+        for (let i = 0; i < this.boardSize; i++) {
+            let rowOrColumn = [];
+            
+            if (direction === 'left' || direction === 'right') {
+                rowOrColumn = [...this.board[i]];
+            } else {
+                for (let j = 0; j < this.boardSize; j++) {
+                    rowOrColumn.push(this.board[j][i]);
+                }
+            }
+            
+            if (direction === 'right' || direction === 'down') {
+                rowOrColumn.reverse();
+            }
+            
+            const original = [...rowOrColumn];
+            this.processRow(rowOrColumn);
+            
+            if (!arraysEqual(original, rowOrColumn)) {
+                moved = true;
+                
+                if (direction === 'right' || direction === 'down') {
+                    rowOrColumn.reverse();
+                }
+                
+                if (direction === 'left' || direction === 'right') {
+                    this.board[i] = rowOrColumn;
+                } else {
+                    for (let j = 0; j < this.boardSize; j++) {
+                        this.board[j][i] = rowOrColumn[j];
+                    }
+                }
+            }
+        }
+        return moved;
+    }
+
+    processRow(row) {
+        // Сдвигаем все ненулевые элементы влево
+        const nonZero = row.filter(cell => cell !== this.TILE_VALUES.EMPTY);
+        const zeros = Array(this.boardSize - nonZero.length).fill(this.TILE_VALUES.EMPTY);
+        const newRow = [...nonZero, ...zeros];
+        
+        // Объединяем соседние одинаковые элементы
+        for (let i = 0; i < this.boardSize - 1; i++) {
+            if (newRow[i] !== this.TILE_VALUES.EMPTY && newRow[i] === newRow[i + 1]) {
+                newRow[i] *= 2;
+                newRow[i + 1] = this.TILE_VALUES.EMPTY;
+                this.score += newRow[i];
+            }
+        }
+        
+        // Снова сдвигаем после объединения
+        const finalNonZero = newRow.filter(cell => cell !== this.TILE_VALUES.EMPTY);
+        const finalZeros = Array(this.boardSize - finalNonZero.length).fill(this.TILE_VALUES.EMPTY);
+        
+        // Копируем результат обратно в row
+        for (let i = 0; i < this.boardSize; i++) {
+            row[i] = i < finalNonZero.length ? finalNonZero[i] : this.TILE_VALUES.EMPTY;
+        }
+    }
+
+
+
+    checkGameOver() {
+        const emptyCells = this.getEmptyCells();
+        if (emptyCells.length != 0) {
+            return false;
+        }
+
+        for (let row = 0; row < this.boardSize; row++) {
+            for (let col = 0; col < this.boardSize; col++) {
+
+                if (col < this.boardSize - 1 && this.board[row][col] === this.board[row][col + 1]) {
+                    return false;
+                }
+
+                if (row < this.boardSize - 1 && this.board[row][col] === this.board[row + 1][col]) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     saveState() {
+        this.movesHistory.push({
+            board: JSON.parse(JSON.stringify(this.board)),
+            score: this.score
+        });
         
+        if (this.movesHistory.length > this.undoCounts) {
+            this.movesHistory.shift();
+        }
     }
 
-    loadState() {
-
+    undo() {
+        if (this.movesHistory.length > 0) {
+            const state = this.movesHistory.pop();
+            this.board = state.board;
+            this.score = state.score;
+            this.gameOver = false;
+            this.updateView();
+        }
     }
-
-
 }
 
 
