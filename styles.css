@@ -88,6 +88,7 @@
     background-color: rgba(255, 255, 255, 0.1);
     min-height: 0;
     min-width: 0;
+    transition: all 0.15s ease;
 }
 
 .tile-2 {
@@ -291,5 +292,36 @@
     
     .mobile-controls {
         display: grid;
+    }
+}
+
+.tile-new {
+    animation: appear 0.3s ease;
+}
+
+@keyframes appear {
+    0% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.tile-merged {
+    animation: merge 0.3s ease;
+}
+
+@keyframes merge {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
     }
 }

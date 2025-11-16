@@ -22,6 +22,8 @@ class Game2048 {
         this.boardSize = 4;
         this.undoCounts = 10;
         this.leaderboard = this.getLeaderboard();
+        this.newTiles = [];
+        this.mergedTiles = [];
 
         this.loadGame();
         this.bindEvents();
@@ -74,6 +76,8 @@ class Game2048 {
         this.score = 0;
         this.gameOver = false;
         this.movesHistory = [];
+        this.newTiles = [];
+        this.mergedTiles = [];
         this.initializeGame();
         this.saveGame();
     }
@@ -110,6 +114,7 @@ class Game2048 {
                 : this.TILE_VALUES.FOUR;
                 
             this.board[randomCell.row][randomCell.col] = randomValue;
+            this.newTiles.push({ row: randomCell.row, col: randomCell.col });
         }
     }
 
@@ -131,6 +136,22 @@ class Game2048 {
                 if (value !== this.TILE_VALUES.EMPTY) {
                     tile.className = `tile tile-${value}`;
                     tile.textContent = value;
+                    
+                    const isNew = this.newTiles.some(t => t.row === row && t.col === col);
+                    if (isNew) {
+                        tile.classList.add('tile-new');
+                        setTimeout(() => {
+                            tile.classList.remove('tile-new');
+                        }, 300);
+                    }
+                    
+                    const isMerged = this.mergedTiles.some(t => t.row === row && t.col === col);
+                    if (isMerged) {
+                        tile.classList.add('tile-merged');
+                        setTimeout(() => {
+                            tile.classList.remove('tile-merged');
+                        }, 300);
+                    }
                 } else {
                     tile.className = 'tile';
                     tile.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
@@ -193,6 +214,8 @@ class Game2048 {
             this.board = state.board;
             this.score = state.score;
             this.gameOver = false;
+            this.newTiles = [];
+            this.mergedTiles = [];
             this.updateView();
             this.saveGame();
         }
@@ -331,6 +354,8 @@ class Game2048 {
 
     move(direction) {
         this.saveState();
+        this.newTiles = [];
+        this.mergedTiles = [];
         
         const moved = this.processMove(direction);
         
@@ -366,7 +391,7 @@ class Game2048 {
             }
             
             const original = [...rowOrColumn];
-            this.processRow(rowOrColumn);
+            const mergedInRow = this.processRow(rowOrColumn, i, direction);
             
             if (!arraysEqual(original, rowOrColumn)) {
                 moved = true;
@@ -382,12 +407,15 @@ class Game2048 {
                         this.board[j][i] = rowOrColumn[j];
                     }
                 }
+                
+                this.mergedTiles.push(...mergedInRow);
             }
         }
         return moved;
     }
 
-    processRow(row) {
+    processRow(row, rowIndex, direction) {
+        const mergedInRow = [];
         const nonZero = row.filter(cell => cell !== this.TILE_VALUES.EMPTY);
         const zeros = Array(this.boardSize - nonZero.length).fill(this.TILE_VALUES.EMPTY);
         const newRow = [...nonZero, ...zeros];
@@ -397,6 +425,26 @@ class Game2048 {
                 newRow[i] *= 2;
                 newRow[i + 1] = this.TILE_VALUES.EMPTY;
                 this.score += newRow[i];
+                
+                let mergedRow, mergedCol;
+                
+                if (direction === 'left' || direction === 'right') {
+                    mergedRow = rowIndex;
+                    if (direction === 'left') {
+                        mergedCol = i;
+                    } else {
+                        mergedCol = this.boardSize - 1 - i;
+                    }
+                } else {
+                    mergedCol = rowIndex;
+                    if (direction === 'up') {
+                        mergedRow = i;
+                    } else {
+                        mergedRow = this.boardSize - 1 - i;
+                    }
+                }
+                
+                mergedInRow.push({ row: mergedRow, col: mergedCol });
             }
         }
         
@@ -406,6 +454,8 @@ class Game2048 {
         for (let i = 0; i < this.boardSize; i++) {
             row[i] = i < finalNonZero.length ? finalNonZero[i] : this.TILE_VALUES.EMPTY;
         }
+        
+        return mergedInRow;
     }
 
     // -------------------------------- Game Over -------------------------------
