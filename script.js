@@ -232,11 +232,11 @@ class Game2048 {
 
     showLeaderboard() {
         this.renderLeaderboard();
-        document.getElementById('leaderboard-modal').style.display = 'flex';
+        document.querySelector('.leaderboard').style.display = 'flex';
     }
 
     hideLeaderboard() {
-        document.getElementById('leaderboard-modal').style.display = 'none';
+        document.querySelector('.leaderboard').style.display = 'none';
     }
 
     renderLeaderboard() {
@@ -301,27 +301,27 @@ class Game2048 {
             });
         });
 
-        document.getElementById('new-game-btn').addEventListener('click', () => {
+        document.querySelector('.new-game').addEventListener('click', () => {
             this.resetGame();
         });
 
-        document.getElementById('undo-btn').addEventListener('click', () => {
+        document.querySelector('.undo').addEventListener('click', () => {
             this.undo();
         });
 
-        document.getElementById('leaderboard-btn').addEventListener('click', () => {
+        document.querySelector('.show-leaderboard').addEventListener('click', () => {
             this.showLeaderboard();
         });
 
-        document.getElementById('close-leaderboard-btn').addEventListener('click', () => {
+        document.querySelector('.close-leaderboard').addEventListener('click', () => {
             this.hideLeaderboard();
         });
 
-        document.getElementById('save-score-btn').addEventListener('click', () => {
+        document.querySelector('.save-score').addEventListener('click', () => {
             this.saveScore();
         });
 
-        document.getElementById('restart-btn').addEventListener('click', () => {
+        document.querySelector('.restart').addEventListener('click', () => {
             this.hideGameOver();
             this.resetGame();
         });
@@ -416,12 +416,12 @@ class Game2048 {
 
     showGameOver() {
         document.getElementById('final-score').textContent = this.score;
-        document.getElementById('game-over-modal').style.display = 'flex';
+        document.querySelector('.game-over').style.display = 'flex';
         document.querySelector('.save-score-container').style.display = 'block';
     }
 
     hideGameOver() {
-        document.getElementById('game-over-modal').style.display = 'none';
+        document.querySelector('.game-over').style.display = 'none';
     }
 
     checkGameOver() {

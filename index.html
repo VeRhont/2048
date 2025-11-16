@@ -19,9 +19,9 @@
         </header>
 
         <div class="game-controls">
-            <button id="new-game-btn">Новая игра</button>
-            <button id="undo-btn">Отменить ход</button>
-            <button id="leaderboard-btn">Таблица лидеров</button>
+            <button class="btn new-game">Новая игра</button>
+            <button class="btn undo">Отменить ход</button>
+            <button class="btn show-leaderboard">Таблица лидеров</button>
         </div>
 
         <div class="game-board-container">
@@ -29,26 +29,26 @@
         </div>
 
         <div class="mobile-controls">
-            <button data-direction="up">↑</button>
-            <button data-direction="right">→</button>
-            <button data-direction="down">↓</button>
-            <button data-direction="left">←</button>
+            <button data-direction="up" class="mobile-btn">↑</button>
+            <button data-direction="right" class="mobile-btn">→</button>
+            <button data-direction="down" class="mobile-btn">↓</button>
+            <button data-direction="left" class="mobile-btn">←</button>
         </div>
     </div>
 
-    <div class="modal" id="game-over-modal">
+    <div class="modal game-over">
         <div class="modal-content">
             <h2>Игра окончена!</h2>
             <p>Ваш счёт: <span id="final-score">0</span></p>
             <div class="save-score-container">
                 <input type="text" id="player-name" placeholder="Введите ваше имя" maxlength="15">
-                <button id="save-score-btn">Сохранить результат</button>
+                <button class="btn save-score">Сохранить результат</button>
             </div>
-            <button id="restart-btn">Начать заново</button>
+            <button class="btn restart">Начать заново</button>
         </div>
     </div>
 
-    <div class="modal" id="leaderboard-modal">
+    <div class="modal leaderboard">
         <div class="modal-content">
             <h2>Таблица лидеров</h2>
             <div class="leaderboard-container">
@@ -61,12 +61,10 @@
                             <th>Дата</th>
                         </tr>
                     </thead>
-                    <tbody id="leaderboard-body">
-                       
-                    </tbody>
+                    <tbody id="leaderboard-body"></tbody>
                 </table>
             </div>
-            <button id="close-leaderboard-btn">Закрыть</button>
+            <button class="btn close-leaderboard">Закрыть</button>
         </div>
     </div>
 
