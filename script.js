@@ -95,12 +95,6 @@ class Game2048 {
                 if (this.board[row][col] === undefined) {
                     this.board[row][col] = 0;
                 }
-                
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.dataset.row = row;
-                cell.dataset.col = col;
-                gameBoard.appendChild(cell);
             }
         }
     }
@@ -125,22 +119,24 @@ class Game2048 {
         
         scoreElement.textContent = this.score;
         
-        const tiles = gameBoard.querySelectorAll('.tile');
-        tiles.forEach(tile => {
-            tile.parentNode.removeChild(tile);
-        });
+        while (gameBoard.firstChild) {
+            gameBoard.removeChild(gameBoard.firstChild);
+        }
         
         for (let row = 0; row < this.boardSize; row++) {
             for (let col = 0; col < this.boardSize; col++) {
                 const value = this.board[row][col];
+                const tile = document.createElement('div');
+                
                 if (value !== this.TILE_VALUES.EMPTY) {
-                    const tile = document.createElement('div');
                     tile.className = `tile tile-${value}`;
                     tile.textContent = value;
-                    tile.style.left = `calc(${col} * (100% / 4) + 10px)`;
-                    tile.style.top = `calc(${row} * (100% / 4) + 10px)`;
-                    gameBoard.appendChild(tile);
+                } else {
+                    tile.className = 'tile';
+                    tile.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
                 }
+                
+                gameBoard.appendChild(tile);
             }
         }
     }

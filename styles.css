@@ -31,7 +31,6 @@
     padding: 20px;
     background-color: var(--primary-bg);
     color: var(--text-light);
-    min-height: 100vh;
 }
 
 .game-header {
@@ -63,7 +62,6 @@
 }
 
 .game-board-container {
-    position: relative;
     margin-bottom: 20px;
 }
 
@@ -77,27 +75,19 @@
     padding: 10px;
     background-color: var(--secondary-bg);
     border-radius: 6px;
-}
-
-.cell {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.1);
-    border-radius: 3px;
+    box-sizing: border-box;
 }
 
 .tile {
-    position: absolute;
-    width: calc(25% - 10px);
-    height: calc(25% - 10px);
     display: flex;
     justify-content: center;
     align-items: center;
     font-weight: bold;
     border-radius: 3px;
-    transition: all 0.1s ease;
     color: var(--tile-text-color);
+    background-color: rgba(255, 255, 255, 0.1);
+    min-height: 0;
+    min-width: 0;
 }
 
 .tile-2 {
@@ -160,8 +150,13 @@
     grid-template-areas: 
         ". up ."
         "left down right";
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
     gap: 10px;
     margin-top: 20px;
+    width: 180px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .mobile-btn {
@@ -174,6 +169,29 @@
     color: var(--text-light);
     cursor: pointer;
     transition: background 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.mobile-btn[data-direction="up"] { 
+    grid-area: up; 
+    justify-self: center;
+}
+
+.mobile-btn[data-direction="left"] { 
+    grid-area: left; 
+    justify-self: end;
+}
+
+.mobile-btn[data-direction="down"] { 
+    grid-area: down; 
+    justify-self: center;
+}
+
+.mobile-btn[data-direction="right"] { 
+    grid-area: right; 
+    justify-self: start;
 }
 
 .mobile-btn:hover {
