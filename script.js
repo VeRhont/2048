@@ -1,4 +1,3 @@
-
 function arraysEqual(a, b) {
     for (let i = 0; i < a.length; i++) {
         if (a[i] !== b[i]) return false;
@@ -24,8 +23,50 @@ class Game2048 {
         this.undoCounts = 10;
         this.leaderboard = this.getLeaderboard();
 
-        this.resetGame();
+        this.loadGame();
         this.bindEvents();
+    }
+
+    // ------------------------------ Save/Load Game ---------------------------------
+
+    initializeGame() {
+        this.createBoard();
+        this.addRandomTile();
+        this.addRandomTile();
+        this.updateView();
+    }
+
+    saveGame() {
+        const gameState = {
+            board: this.board,
+            score: this.score,
+            gameOver: this.gameOver,
+            movesHistory: this.movesHistory
+        };
+        localStorage.setItem('2048-game-state', JSON.stringify(gameState));
+    }
+
+    loadGame() {
+        const saved = localStorage.getItem('2048-game-state');
+        if (saved) {
+            try {
+                const state = JSON.parse(saved);
+                this.board = state.board;
+                this.score = state.score;
+                this.gameOver = state.gameOver;
+                this.movesHistory = state.movesHistory || [];
+                
+                if (this.board && this.board.length > 0) {
+                    this.createBoard();
+                    this.updateView();
+                    return;
+                }
+            } catch (e) {
+                console.error('Ошибка загрузки сохранения:', e);
+            }
+        }
+        
+        this.resetGame();
     }
 
     resetGame() {
@@ -34,13 +75,7 @@ class Game2048 {
         this.gameOver = false;
         this.movesHistory = [];
         this.initializeGame();
-    }
-
-    initializeGame() {
-        this.createBoard();
-        this.addRandomTile();
-        this.addRandomTile();
-        this.updateView();
+        this.saveGame();
     }
 
     // ------------------------------ Render ---------------------------------
@@ -53,9 +88,13 @@ class Game2048 {
         }
         
         for (let row = 0; row < this.boardSize; row++) {
-            this.board[row] = [];
+            if (!this.board[row]) {
+                this.board[row] = [];
+            }
             for (let col = 0; col < this.boardSize; col++) {
-                this.board[row][col] = 0;
+                if (this.board[row][col] === undefined) {
+                    this.board[row][col] = 0;
+                }
                 
                 const cell = document.createElement('div');
                 cell.className = 'cell';
@@ -141,7 +180,7 @@ class Game2048 {
         }
     }
 
-      saveState() {
+    saveState() {
         this.movesHistory.push({
             board: JSON.parse(JSON.stringify(this.board)),
             score: this.score
@@ -159,6 +198,7 @@ class Game2048 {
             this.score = state.score;
             this.gameOver = false;
             this.updateView();
+            this.saveGame();
         }
     }
 
@@ -301,10 +341,12 @@ class Game2048 {
         if (moved) {
             this.addRandomTile();
             this.updateView();
+            this.saveGame();
             
             if (this.checkGameOver()) {
                 this.gameOver = true;
                 this.showGameOver();
+                this.saveGame();
             }
         }
     }
