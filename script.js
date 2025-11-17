@@ -19,6 +19,25 @@ class Game2048 {
             FOUR: 0.2
         };
 
+        this.DIRECTIONS = {
+            UP: 'up',
+            RIGHT: 'right',
+            DOWN: 'down', 
+            LEFT: 'left'
+        };
+
+        this.STORAGE_KEYS = {
+            GAME_STATE: '2048-game-state',
+            LEADERBOARD: '2048-leaderboard'
+        };
+
+        this.DOM_IDS = {
+            GAME_BOARD: 'game-board',
+            FINAL_SCORE: 'final-score',
+            PLAYER_NAME: 'player-name',
+            LEADERBOARD_BODY: 'leaderboard-body'
+        };
+
         this.boardSize = 4;
         this.undoCounts = 10;
         this.leaderboard = this.getLeaderboard();
@@ -45,11 +64,11 @@ class Game2048 {
             gameOver: this.gameOver,
             movesHistory: this.movesHistory
         };
-        localStorage.setItem('2048-game-state', JSON.stringify(gameState));
+        localStorage.setItem(this.STORAGE_KEYS.GAME_STATE, JSON.stringify(gameState));
     }
 
     loadGame() {
-        const saved = localStorage.getItem('2048-game-state');
+        const saved = localStorage.getItem(this.STORAGE_KEYS.GAME_STATE);
         if (saved) {
             try {
                 const state = JSON.parse(saved);
@@ -85,7 +104,7 @@ class Game2048 {
     // ------------------------------ Render ---------------------------------
 
     createBoard() {
-        const gameBoard = document.getElementById('game-board');
+        const gameBoard = document.getElementById(this.DOM_IDS.GAME_BOARD);
         
         while (gameBoard.firstChild) {
             gameBoard.removeChild(gameBoard.firstChild);
@@ -97,7 +116,7 @@ class Game2048 {
             }
             for (let col = 0; col < this.boardSize; col++) {
                 if (this.board[row][col] === undefined) {
-                    this.board[row][col] = 0;
+                    this.board[row][col] = this.TILE_VALUES.EMPTY;
                 }
             }
         }
@@ -119,7 +138,7 @@ class Game2048 {
     }
 
     updateView() {
-        const gameBoard = document.getElementById('game-board');
+        const gameBoard = document.getElementById(this.DOM_IDS.GAME_BOARD);
         const scoreElement = document.querySelector('.score');
         
         scoreElement.textContent = this.score;
@@ -178,7 +197,7 @@ class Game2048 {
     }
 
     saveScore() {
-        const nameInput = document.getElementById('player-name');
+        const nameInput = document.getElementById(this.DOM_IDS.PLAYER_NAME);
         const name = nameInput.value;
         
         if (name.trim()) {
@@ -224,12 +243,12 @@ class Game2048 {
     // ------------------------------ Leaderboard ---------------------------------
 
     getLeaderboard() {
-        const leaderboard = localStorage.getItem('2048-leaderboard');
+        const leaderboard = localStorage.getItem(this.STORAGE_KEYS.LEADERBOARD);
         return leaderboard ? JSON.parse(leaderboard) : [];
     }
 
     saveLeaderboard(leaderboard) {
-        localStorage.setItem('2048-leaderboard', JSON.stringify(leaderboard));
+        localStorage.setItem(this.STORAGE_KEYS.LEADERBOARD, JSON.stringify(leaderboard));
     }
 
     addToLeaderboard(name, score) {
@@ -259,7 +278,7 @@ class Game2048 {
     }
 
     renderLeaderboard() {
-        const tbody = document.getElementById('leaderboard-body');
+        const tbody = document.getElementById(this.DOM_IDS.LEADERBOARD_BODY);
         
         while (tbody.firstChild) {
             tbody.removeChild(tbody.firstChild);
@@ -306,10 +325,10 @@ class Game2048 {
             if (this.gameOver) return;
             
             switch(e.key) {
-                case 'ArrowUp': this.move('up'); break;
-                case 'ArrowRight': this.move('right'); break;
-                case 'ArrowDown': this.move('down'); break;
-                case 'ArrowLeft': this.move('left'); break;
+                case 'ArrowUp': this.move(this.DIRECTIONS.UP); break;
+                case 'ArrowRight': this.move(this.DIRECTIONS.RIGHT); break;
+                case 'ArrowDown': this.move(this.DIRECTIONS.DOWN); break;
+                case 'ArrowLeft': this.move(this.DIRECTIONS.LEFT); break;
             }
         });
 
@@ -378,7 +397,7 @@ class Game2048 {
         for (let i = 0; i < this.boardSize; i++) {
             let rowOrColumn = [];
             
-            if (direction === 'left' || direction === 'right') {
+            if (direction === this.DIRECTIONS.LEFT || direction === this.DIRECTIONS.RIGHT) {
                 rowOrColumn = [...this.board[i]];
             } else {
                 for (let j = 0; j < this.boardSize; j++) {
@@ -386,7 +405,7 @@ class Game2048 {
                 }
             }
             
-            if (direction === 'right' || direction === 'down') {
+            if (direction === this.DIRECTIONS.RIGHT || direction === this.DIRECTIONS.DOWN) {
                 rowOrColumn.reverse();
             }
             
@@ -396,11 +415,11 @@ class Game2048 {
             if (!arraysEqual(original, rowOrColumn)) {
                 moved = true;
                 
-                if (direction === 'right' || direction === 'down') {
+                if (direction === this.DIRECTIONS.RIGHT || direction === this.DIRECTIONS.DOWN) {
                     rowOrColumn.reverse();
                 }
                 
-                if (direction === 'left' || direction === 'right') {
+                if (direction === this.DIRECTIONS.LEFT || direction === this.DIRECTIONS.RIGHT) {
                     this.board[i] = rowOrColumn;
                 } else {
                     for (let j = 0; j < this.boardSize; j++) {
@@ -428,16 +447,16 @@ class Game2048 {
                 
                 let mergedRow, mergedCol;
                 
-                if (direction === 'left' || direction === 'right') {
+                if (direction === this.DIRECTIONS.LEFT || direction === this.DIRECTIONS.RIGHT) {
                     mergedRow = rowIndex;
-                    if (direction === 'left') {
+                    if (direction === this.DIRECTIONS.LEFT) {
                         mergedCol = i;
                     } else {
                         mergedCol = this.boardSize - 1 - i;
                     }
                 } else {
                     mergedCol = rowIndex;
-                    if (direction === 'up') {
+                    if (direction === this.DIRECTIONS.UP) {
                         mergedRow = i;
                     } else {
                         mergedRow = this.boardSize - 1 - i;
@@ -461,7 +480,7 @@ class Game2048 {
     // -------------------------------- Game Over -------------------------------
 
     showGameOver() {
-        document.getElementById('final-score').textContent = this.score;
+        document.getElementById(this.DOM_IDS.FINAL_SCORE).textContent = this.score;
         document.querySelector('.game-over').style.display = 'flex';
         document.querySelector('.save-score-container').style.display = 'block';
     }
