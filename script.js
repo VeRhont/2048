@@ -204,11 +204,7 @@ class Game2048 {
             this.addToLeaderboard(name, this.score);
             
             document.querySelector('.save-score-container').style.display = 'none';
-            
-            const message = document.createElement('p');
-            message.textContent = 'Ваш рекорд сохранен!';
-            message.style.textAlign = 'center';
-            document.querySelector('.modal-content').insertBefore(message, document.getElementById('restart-btn'));
+            document.querySelector('.save-success-message').style.display = 'block';
         
             this.renderLeaderboard();
         } else {
@@ -483,6 +479,7 @@ class Game2048 {
         document.getElementById(this.DOM_IDS.FINAL_SCORE).textContent = this.score;
         document.querySelector('.game-over').style.display = 'flex';
         document.querySelector('.save-score-container').style.display = 'block';
+        document.querySelector('.save-success-message').style.display = 'none';
     }
 
     hideGameOver() {
